@@ -2,32 +2,657 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tailsync</title>
-<meta name="description" content="Keep track of how your pet is doing, and find out how worried to be when something's off.">
-<meta name="theme-color" content="#f5b81c">
-<meta name="format-detection" content="telephone=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f0e8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11100e" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Tailsync">
-<link rel="apple-touch-icon" href="icon.png">
-<link rel="icon" type="image/png" href="icon.png">
-<meta property="og:title" content="Tailsync">
-<meta property="og:description" content="Keep track of how your pet is doing, and find out how worried to be when something's off.">
-<meta property="og:image" content="https://fact16.github.io/tailsync/card.png">
-<meta property="og:url" content="https://fact16.github.io/tailsync/">
-<meta name="twitter:card" content="summary_large_image">
+<title>Tailsync</title>
+<meta name="description" content="A calm place for your pet's health: daily check-ins, a virtual vet that reads photos and symptoms, and fast help when it matters.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%232e5b4b'/%3E%3Cg fill='%23fffdf9'%3E%3Cellipse cx='12' cy='15.5' rx='4' ry='3.4'/%3E%3Ccircle cx='6.8' cy='10.6' r='1.8'/%3E%3Ccircle cx='10' cy='7.2' r='1.8'/%3E%3Ccircle cx='14' cy='7.2' r='1.8'/%3E%3Ccircle cx='17.2' cy='10.6' r='1.8'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..700&amp;family=National+Park:wght@400..800&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=5">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f0e8,#11100e);--paper:light-dark(#fffdf9,#1b1916);--sunk:light-dark(#ece5da,#28241f);
+--ink:light-dark(#1f1a15,#f2ece3);--mute:light-dark(#786d62,#a2988c);--line:light-dark(#e4dccf,#34302a);
+--accent:light-dark(#2e5b4b,#93c9b2);--on-accent:light-dark(#fffdf9,#0e1a15);--soft:light-dark(#e2ece5,#1d2a25);
+--red:light-dark(#c4412c,#ff7d66);--amber:light-dark(#b0680f,#f2b055);--blue:light-dark(#38698f,#84b6de);--green:light-dark(#467f4b,#93d095);
+--serif:"Fraunces",ui-serif,Georgia,serif;--sans:"Instrument Sans",ui-sans-serif,-apple-system,system-ui,sans-serif;
+--r:22px;--shadow:0 12px 32px -22px rgb(50 35 20/.45)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;min-height:100dvh;color:var(--ink);font:16.5px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip;padding-bottom:calc(110px + env(safe-area-inset-bottom));
+  background:radial-gradient(110% 55% at 100% -5%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 62%),radial-gradient(90% 45% at -10% 105%,color-mix(in srgb,var(--amber) 7%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .37 0 0 0 0 .28 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2,h3{margin:0;font-family:var(--serif);font-weight:560;letter-spacing:-.015em;font-optical-sizing:auto}
+h1{font-size:clamp(31px,8.6vw,40px);line-height:1.06}
+h1 em,h2 em{font-style:italic;color:var(--accent);font-weight:500}
+h2{font-size:21px;line-height:1.2}
+h3{font-size:17px;font-weight:600}
+p{margin:.35em 0}
+a{color:var(--accent);text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16.5px;width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:var(--paper);appearance:none;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--accent)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23998d80' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+textarea{min-height:104px;resize:vertical}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:2px}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top,.wrap{max-width:560px;margin:0 auto;padding-inline:20px;position:relative;z-index:1}
+.top{padding-top:calc(10px + env(safe-area-inset-top))}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px}
+.mark{display:inline-flex;align-items:center;gap:8px;font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:-.01em}
+.mark i{width:26px;height:26px;border-radius:8px;background:var(--accent);display:grid;place-items:center;color:var(--on-accent)}
+.mark i .ic{width:16px;height:16px;fill:currentColor;stroke:none}
+.who{display:inline-flex;align-items:center;gap:9px;padding:4px 12px 4px 4px;border-radius:999px;background:var(--paper);border:1px solid var(--line);font-weight:600;cursor:pointer;max-width:70%}
+.who>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who .ic{width:16px;height:16px;color:var(--mute)}
+.round{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;flex:none}
+.round .ic{width:20px;height:20px}
+.eyebrow{font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:18px 0 6px}
+.av{border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--soft);color:var(--accent);font-family:var(--serif);font-weight:600;flex:none}
+main{padding-top:18px}
+.anim>*{animation:rise .55s cubic-bezier(.2,.75,.2,1) both}
+.anim>*:nth-child(2){animation-delay:.05s}.anim>*:nth-child(3){animation-delay:.1s}.anim>*:nth-child(4){animation-delay:.15s}.anim>*:nth-child(5){animation-delay:.2s}.anim>*:nth-child(n+6){animation-delay:.25s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.hero{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:5/4;background:var(--sunk);box-shadow:var(--shadow)}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.hero.noimg{aspect-ratio:16/10}
+.hero .ph{width:100%;height:100%;display:grid;place-items:center;padding:8% 12% 6%}
+.hero .ph svg{width:100%;max-width:320px;height:auto}
+.pill{position:absolute;left:12px;top:12px;display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;border:0;background:color-mix(in srgb,var(--paper) 80%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink);font-size:13.5px;font-weight:600;cursor:pointer}
+span.pill{cursor:default}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--c,var(--line));flex:none}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 4px 0;color:var(--mute);font-size:14.5px}
+.cta{display:flex;align-items:center;gap:14px;width:100%;margin-top:16px;padding:18px;border:0;border-radius:var(--r);background:var(--accent);color:var(--on-accent);text-align:start;cursor:pointer;box-shadow:0 18px 34px -20px color-mix(in srgb,var(--accent) 90%,transparent);transition:transform .15s}
+.cta:active{transform:scale(.985)}
+.cta .grow{flex:1}
+.cta b{display:block;font-family:var(--serif);font-size:21px;font-weight:560;line-height:1.15;letter-spacing:-.01em}
+.cta .s{display:block;font-size:14.5px;opacity:.82;margin-top:3px}
+.cta .bub{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:color-mix(in srgb,var(--on-accent) 15%,transparent);flex:none}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.cardh{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sub{font-size:14.5px;color:var(--mute)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:16px}
+.week button{display:grid;justify-items:center;gap:6px;border:0;background:none;padding:4px 0;cursor:pointer;color:var(--mute);font-size:12px;font-weight:600}
+.week i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1.5px dashed var(--line);color:#fff}
+.week i .ic{width:16px;height:16px;stroke-width:2.6}
+.week .good i{background:var(--green);border:0}
+.week .off i{background:var(--amber);border:0}
+.week .today{color:var(--ink)}
+.week .today i{box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--ink)}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:30px 2px 10px}
+.link{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0;border:0;background:none;color:var(--accent);font-weight:600;font-size:15.5px;cursor:pointer}
+.link .ic{width:17px;height:17px}
+.list{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.rowi{display:flex;align-items:center;gap:13px;width:100%;min-height:62px;padding:12px 16px;border:0;background:none;color:inherit;text-align:start;cursor:pointer;position:relative;font-size:16.5px}
+.rowi+.rowi::before{content:"";position:absolute;top:0;left:63px;right:0;border-top:1px solid var(--line)}
+.rowi .grow{flex:1;display:grid;gap:1px;border:0;background:none;padding:0;text-align:start;color:inherit;cursor:pointer;font-size:inherit}
+.rowi b{font-weight:600}
+.rowi .sub{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical}
+.chev{width:18px;height:18px;color:var(--mute);opacity:.7}
+.badge{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:color-mix(in srgb,var(--c,var(--mute)) 15%,transparent);color:var(--c,var(--mute));flex:none}
+.badge .ic{width:19px;height:19px}
+.empty{padding:20px 18px;color:var(--mute);font-size:15.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 22px;border:0;border-radius:16px;font-weight:600;font-size:16.5px;cursor:pointer;text-align:center;transition:transform .15s,opacity .15s}
+.btn:active{transform:scale(.98)}
+.btn.dark{background:var(--ink);color:var(--bg)}
+.btn.accent{background:var(--accent);color:var(--on-accent)}
+.btn.soft{background:var(--sunk);color:var(--ink)}
+.btn.red{background:var(--red);color:#fff}
+.btn.del{background:none;color:var(--red);min-height:44px}
+.btn.sm{min-height:40px;padding:8px 16px;font-size:15px;border-radius:999px}
+.btn.wide{width:100%}
+.btn[disabled]{opacity:.5}
+.btns{display:grid;gap:10px;margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--paper);font-size:15px;font-weight:500;cursor:pointer;transition:background .15s,color .15s}
+.chip input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip.r input:checked+span{background:var(--red);border-color:var(--red);color:#fff}
+.chip input:focus-visible+span{outline:3px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:2px}
+.segc{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:3px;border-radius:13px;background:var(--sunk)}
+.segc label{position:relative}
+.segc input{position:absolute;opacity:0}
+.segc span{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:10px;font-size:15px;font-weight:600;color:var(--mute);cursor:pointer;text-align:center}
+.segc input:checked+span{background:var(--paper);color:var(--ink);box-shadow:0 1px 4px rgb(40 30 20/.14)}
+.segc input:focus-visible+span{outline:3px solid color-mix(in srgb,var(--accent) 60%,transparent)}
+.field{display:grid;gap:7px}
+.field>span,.flab{font-size:14px;font-weight:600;color:var(--mute)}
+.form{display:grid;gap:20px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.drop{display:grid;place-items:center;align-content:center;gap:4px;min-height:150px;padding:18px;border-radius:var(--r);border:1.5px dashed var(--line);background:var(--paper);text-align:center;color:var(--mute);font-size:14.5px;cursor:pointer;overflow:hidden;position:relative}
+.drop b{color:var(--ink);font-weight:600;font-size:16.5px}
+.drop .bub{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:var(--soft);color:var(--accent);margin-bottom:4px}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;z-index:1}
+.drop img.full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.drop.has{border-style:solid;min-height:220px}
+.thumbs{display:flex;flex-wrap:wrap;gap:12px}
+.thumbs:empty{display:none}
+.thumbs button{position:relative;padding:0;border:0;background:none;cursor:pointer}
+.thumbs img{display:block;width:80px;height:80px;object-fit:cover;border-radius:16px}
+.thumbs button::after{content:"\00d7";position:absolute;top:-7px;right:-7px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px;line-height:1}
+.tabs{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(400px,calc(100% - 28px));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px;border-radius:26px;border:1px solid var(--line);background:color-mix(in srgb,var(--paper) 82%,transparent);-webkit-backdrop-filter:saturate(160%) blur(18px);backdrop-filter:saturate(160%) blur(18px);box-shadow:0 18px 40px -20px rgb(40 25 10/.55)}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 4px;border-radius:20px;color:var(--mute);font-size:11.5px;font-weight:600;transition:background .2s,color .2s}
+.tabs a.on{background:var(--soft);color:var(--accent)}
+.scrim{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:rgb(25 18 10/.38);animation:fade .2s}
+.sheet{position:relative;width:100%;max-width:600px;max-height:94dvh;overflow:auto;overscroll-behavior:contain;padding:0 20px calc(26px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:var(--bg);animation:up .32s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:700px){.scrim{align-items:center}.sheet{border-radius:26px;max-height:90dvh}}
+.grab{width:38px;height:5px;margin:8px auto 0;border-radius:3px;background:var(--line)}
+.shead{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -20px 8px;padding:10px 20px 12px;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.shead h2{font-size:22px}
+.stick{position:sticky;bottom:calc(-26px - env(safe-area-inset-bottom));z-index:3;margin:0 -20px;padding:14px 20px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 26%)}
+@keyframes up{from{transform:translateY(48px);opacity:0}}
+@keyframes fade{from{opacity:0}}
+.err{margin:0;color:var(--red);font-weight:600}
+.err:empty{display:none}
+.busy{position:absolute;inset:-12px -20px;z-index:5;display:grid;place-content:center;justify-items:center;gap:10px;padding:24px;text-align:center;background:color-mix(in srgb,var(--bg) 94%,transparent)}
+.spin{width:46px;height:46px;border-radius:50%;border:4px solid var(--sunk);border-top-color:var(--accent);animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.verdict{display:grid;gap:10px;padding:22px;border-radius:var(--r);background:color-mix(in srgb,var(--c) 11%,var(--paper));border:1px solid color-mix(in srgb,var(--c) 28%,transparent)}
+.verdict .lvl{display:inline-flex;align-items:center;gap:8px;color:var(--c);font-size:14px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.verdict h2{font-size:28px;line-height:1.1}
+.meter{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}
+.meter i{height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.meter i.on{background:var(--c)}
+.ml{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:12px;font-weight:600;color:var(--mute)}
+.block{margin-top:12px;padding:18px;border-radius:var(--r);border:1px solid var(--line);background:var(--paper)}
+.block h3{margin-bottom:6px}
+details.block summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-family:var(--serif);font-size:17px;font-weight:600}
+details.block summary::-webkit-details-marker{display:none}
+details.block summary::after{content:"+";font-family:var(--sans);font-size:22px;font-weight:400;color:var(--mute)}
+details.block[open] summary::after{content:"\2013"}
+details.block[open] summary{margin-bottom:8px}
+ul.tidy{margin:0;padding-left:20px}ul.tidy li{margin:5px 0}
+.msg{width:fit-content;max-width:86%;margin:6px 0;padding:10px 14px;border-radius:18px;white-space:pre-wrap}
+.msg.u{margin-left:auto;background:var(--accent);color:var(--on-accent)}
+.msg.a{background:var(--sunk)}
+.note{padding:12px 16px;border-radius:14px;background:var(--sunk);font-size:15px;color:var(--mute)}
+.alert{padding:20px;border-radius:var(--r);background:color-mix(in srgb,var(--red) 9%,var(--paper));border:1px solid color-mix(in srgb,var(--red) 30%,transparent)}
+.alert h2,.alert h3{color:var(--red)}
+.alert .btn{margin-top:14px}
+.welcome{display:grid;gap:20px;padding-top:4px}
+.welcome .art{display:grid;place-items:center;padding:28px 20px;border-radius:28px;background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow)}
+.welcome .art svg{width:min(300px,85%);height:auto}
+.welcome h1{font-size:clamp(34px,9.5vw,46px)}
+.lede{font-size:17.5px;color:var(--mute);margin-top:10px}
+.feat{display:flex;align-items:flex-start;gap:14px;padding:15px 16px}
+.feat+.feat{border-top:1px solid var(--line)}
+.feat p{margin:2px 0 0;font-size:15px;color:var(--mute)}
+.foot{margin:24px 4px 0;font-size:13px;color:var(--mute);text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));z-index:20;transform:translateX(-50%);max-width:90vw;padding:12px 18px;border-radius:16px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;box-shadow:0 10px 30px rgb(0 0 0/.25);animation:rise .25s both}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-<main id="app"></main>
-<nav id="tabs" aria-label="Main"></nav>
-<div id="toast" role="status" hidden></div>
-<noscript>Tailsync needs JavaScript turned on.</noscript>
-<script src="foods.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<header class="top" id="top"></header>
+<main class="wrap" id="app"></main>
+<nav class="tabs" id="tabs" aria-label="Sections"></nav>
+<div id="sheet"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>dstr(new Date());
+const parseD=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const addDays=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return dstr(d)};
+const addMonths=(s,n)=>{const d=parseD(s);d.setMonth(d.getMonth()+n);return dstr(d)};
+const daysBetween=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+const I=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const IC={
+  home:I('<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),
+  pulse:I('<path d="M3 12h4l2-5 4 10 2-5h6"/>'),
+  log:I('<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>'),
+  vet:I('<path d="M12 21s-7-4.4-9-9.2C1.6 8.3 3.7 4.5 7.5 4.5c2 0 3.4 1 4.5 2.5 1.1-1.5 2.5-2.5 4.5-2.5 3.8 0 5.9 3.8 4.5 7.3C19 16.6 12 21 12 21z"/><path d="M12 9.5v5M9.5 12h5"/>'),
+  plus:I('<path d="M12 5v14M5 12h14"/>'),
+  x:I('<path d="M7 7l10 10M17 7 7 17"/>'),
+  cam:I('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/>'),
+  out:'<svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+  phone:I('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>'),
+  chev:'<svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
+  down:I('<path d="m6 9 6 6 6-6"/>'),
+  arrow:I('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+  bell:I('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>'),
+  check:I('<path d="m5 12 5 5 9-10"/>'),
+  note:I('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
+  map:I('<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.3"/>'),
+  video:I('<rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/>'),
+  warn:I('<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>'),
+  spark:I('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>'),
+  share:I('<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>'),
+  cal:I('<rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+  gear:I('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+  paw:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="4" ry="3.4"/><circle cx="6.8" cy="10.6" r="1.8"/><circle cx="10" cy="7.2" r="1.8"/><circle cx="14" cy="7.2" r="1.8"/><circle cx="17.2" cy="10.6" r="1.8"/></svg>',
+};
+const ART=`<svg viewBox="0 0 300 200" role="img" aria-label="A dog and a cat">
+<ellipse cx="150" cy="190" rx="118" ry="8" fill="#8a7a68" opacity=".16"/>
+<g><path d="M52 70c-16 4-22 36-13 56 5 12 19 9 20-5z" fill="#7a4b26"/><path d="M152 70c16 4 22 36 13 56-5 12-19 9-20-5z" fill="#7a4b26"/>
+<path d="M60 150c8 14 76 14 84 0l2 38H58z" fill="#d39a5e"/>
+<ellipse cx="102" cy="104" rx="52" ry="56" fill="#d39a5e"/><ellipse cx="102" cy="134" rx="30" ry="23" fill="#f3dcc2"/>
+<circle cx="82" cy="95" r="6.5" fill="#1f1a15"/><circle cx="122" cy="95" r="6.5" fill="#1f1a15"/><circle cx="84" cy="93" r="2.2" fill="#fff"/><circle cx="124" cy="93" r="2.2" fill="#fff"/>
+<ellipse cx="102" cy="121" rx="11" ry="8" fill="#1f1a15"/><path d="M102 129v7M91 139c6 5 16 5 22 0" stroke="#1f1a15" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M97 141c0 9 10 9 10 0z" fill="#ef7d86"/>
+<path d="M64 156c12 8 64 8 76 0" stroke="#2e5b4b" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="102" cy="168" r="6" fill="#e8b74a"/></g>
+<g><path d="M178 102l-5-36 27 20z" fill="#6b625a"/><path d="M242 102l5-36-27 20z" fill="#6b625a"/>
+<path d="M180 150c6 12 54 12 60 0l2 38h-64z" fill="#948a80"/>
+<ellipse cx="210" cy="122" rx="40" ry="36" fill="#948a80"/><ellipse cx="210" cy="138" rx="20" ry="13" fill="#eee8e0"/>
+<ellipse cx="196" cy="116" rx="5.5" ry="7.5" fill="#b9cf6a"/><ellipse cx="224" cy="116" rx="5.5" ry="7.5" fill="#b9cf6a"/><rect x="194.6" y="110" width="2.8" height="11" rx="1.4" fill="#1f1a15"/><rect x="222.6" y="110" width="2.8" height="11" rx="1.4" fill="#1f1a15"/>
+<path d="M205.5 131h9l-4.5 5z" fill="#f29aa6"/><path d="M174 134l20 2M174 143l20-2M246 134l-20 2M246 143l-20-2" stroke="#eee8e0" stroke-width="2" stroke-linecap="round"/></g></svg>`;
+
+const SPECIES=['Dog','Cat','Rabbit','Guinea pig','Hamster','Bird','Reptile','Fish','Other'];
+const SIGNS=['Not eating','Vomiting','Diarrhea','Low energy','Limping','Itching','Coughing or sneezing','Drinking a lot more','Eye or ear problem','Lump, rash or wound','Seems in pain','Peeing more or less'];
+const FLAGS=['Trouble breathing','Collapsed','Seizure','Ate something toxic','Swollen, hard belly','Bleeding that won\u2019t stop','Can\u2019t pee','Pale or blue gums','Hit by a car or bad fall'];
+const GO_NOW=['Trouble breathing, or open-mouth breathing in a cat','Collapse, can\u2019t stand, or a seizure','Ate something toxic: chocolate, grapes, xylitol, lilies (cats), human meds','Swollen, hard belly or retching with nothing coming up','Bleeding that won\u2019t stop after 5 minutes of pressure','Straining but can\u2019t pee, especially male cats','Pale, white, blue or grey gums','Hit by a car or a bad fall, even if they seem fine'];
+const LV={
+  emergency:{t:'Go to an emergency vet now',s:'Emergency',c:'var(--red)',n:4},
+  vet_soon:{t:'See a vet in the next day or two',s:'Vet soon',c:'var(--amber)',n:3},
+  monitor:{t:'Watch at home for now',s:'Monitor',c:'var(--blue)',n:2},
+  ok:{t:'Looks okay',s:'Looks okay',c:'var(--green)',n:1}};
+const ORDER=['ok','monitor','vet_soon','emergency'];
+const NOTE_CATS=['Note','Vet visit','Vaccine','Medication','Weight','Grooming'];
+const TELEVET=[
+  ['Vetster','https://vetster.com','Video visits with licensed vets, often same day'],
+  ['Pawp','https://pawp.com','Membership with round-the-clock vet chat and video']];
+const mapsUrl=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+
+/* ---------- data: saved on this device only ---------- */
+const LS='tailsync.v2';
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+let items=lsGet(LS,{}),cur=lsGet('tailsync.cur',null),sheetState=null,logFilter='all',anim=true;
+const all=k=>Object.values(items).filter(i=>i&&i.kind===k);
+const pets=()=>all('pet').sort((a,b)=>(a.created||0)-(b.created||0));
+const pet=()=>items[cur]?.kind==='pet'?items[cur]:null;
+const checksOf=id=>all('check').filter(c=>c.pet===id).sort((a,b)=>b.at-a.at);
+const logsOf=id=>all('log').filter(c=>c.pet===id).sort((a,b)=>b.at-a.at);
+const remsOf=id=>all('rem').filter(c=>c.pet===id).sort((a,b)=>a.due.localeCompare(b.due));
+const settings=()=>items.settings||{};
+function persist(){if(!lsSet(LS,items))toast('This phone is out of space for photos. Delete an old check.')}
+function save(o){items[o.id]=o;persist();render()}
+function drop(id){delete items[id];persist();render()}
+
+/* ---------- helpers ---------- */
+function ageText(b){if(!b)return'';const n=new Date(),d=parseD(b);const m=(n.getFullYear()-d.getFullYear())*12+n.getMonth()-d.getMonth();if(m<1)return'Under a month';if(m<24)return m+(m===1?' month':' months');return Math.floor(m/12)+' years'}
+const avatar=(p,s)=>p.photo?`<img class="av" src="${esc(p.photo)}" alt="" style="width:${s}px;height:${s}px">`:`<span class="av" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.45)}px">${esc((p.name||'?')[0].toUpperCase())}</span>`;
+const ago=t=>{const d=daysBetween(dstr(new Date(t)),today());return d<=0?'today':d===1?'yesterday':d+' days ago'};
+const dueText=s=>{const d=daysBetween(today(),s);return d===0?'Due today':d===1?'Due tomorrow':d>1?'In '+d+' days':(-d)+(d===-1?' day':' days')+' overdue'};
+const niceDay=s=>parseD(s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+const ciWatch=c=>c.appetite!=='Normal'||c.energy==='Low'||c.potty==='Off';
+const telOf=p=>String(p||'').replace(/[^0-9+]/g,'');
+const petMeta=p=>[p.breed||p.species,ageText(p.birthday),p.weight?p.weight+' '+(p.unit||'lb'):''].filter(Boolean).join(' \u00b7 ');
+function toast(m){document.querySelector('.toast')?.remove();const e=document.createElement('div');e.className='toast';e.setAttribute('role','status');e.textContent=m;document.body.append(e);setTimeout(()=>e.remove(),3400)}
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('That image could not be read. Try a JPG or PNG.'));i.src=src})}
+async function shrink(file,max=720,q=.78){const u=URL.createObjectURL(file);try{const img=await loadImg(u);const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)}finally{URL.revokeObjectURL(u)}}
+async function collage(urls){
+  if(!urls.length)return null;if(urls.length===1)return urls[0];
+  const imgs=await Promise.all(urls.map(loadImg));const h=540;const ws=imgs.map(i=>Math.round(i.width*h/i.height));
+  const c=document.createElement('canvas');c.width=ws.reduce((a,b)=>a+b,0)+8*(imgs.length-1);c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,h);
+  let o=0;imgs.forEach((im,i)=>{x.drawImage(im,o,0,ws[i],h);o+=ws[i]+8});return c.toDataURL('image/jpeg',.8);
+}
+
+/* Calendar file for a reminder: opens Apple Calendar on iPhone, downloads elsewhere. */
+function addToCalendar(r){
+  const p=items[r.pet]||{};const e=s=>String(s).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Tailsync//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:${r.id}@tailsync`,`DTSTAMP:${stamp}`,
+    `DTSTART;VALUE=DATE:${r.due.replace(/-/g,'')}`,`DTEND;VALUE=DATE:${addDays(r.due,1).replace(/-/g,'')}`,`SUMMARY:${e((p.name?p.name+': ':'')+r.title)}`,
+    r.every?`RRULE:FREQ=MONTHLY;INTERVAL=${+r.every}`:'','BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${e(r.title)}`,'TRIGGER:PT9H','END:VALARM','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
+  const url='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);
+  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(ios){location.href=url;return}
+  const a=document.createElement('a');a.href=url;a.download=(r.title||'reminder').replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.ics';document.body.append(a);a.click();a.remove();
+  toast('Calendar file downloaded. Open it to add the reminder.');
+}
+async function shareApp(){
+  const url=location.origin+location.pathname;
+  try{if(navigator.share){await navigator.share({title:'Tailsync',text:'A calm place for your pet\u2019s health.',url});return}
+    await navigator.clipboard.writeText(url);toast('Link copied')}
+  catch(e){if(e?.name!=='AbortError')toast(url)}
+}
+
+/* ---------- virtual vet: the Tailsync Worker (worker/worker.js) holds the AI key, never this page ---------- */
+const AI_URL='https://tailsync-vet.emmiegray.workers.dev/';
+async function chat(prompt,photo){
+  let r;
+  try{r=await fetch(AI_URL,{method:'POST',signal:AbortSignal.timeout(100000),headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,image:photo||undefined})})}
+  catch{throw new Error('The virtual vet couldn\u2019t be reached. Check your connection and try again.')}
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||('error '+r.status));
+  return String(d.text||'').trim();
+}
+function parseJSON(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('The virtual vet\u2019s answer came back garbled. Try again.');return JSON.parse(t.slice(a,b+1))}
+const aiMsg=e=>{const m=String(e?.message||e||'');return /quota/.test(m)?'The virtual vet hit today\u2019s free limit. Try again tomorrow, or use Vet help to reach a real vet.':/rate_limited/.test(m)?'Too many questions at once. Wait a minute and try again.':/upstream|empty|^error/.test(m)?'The virtual vet didn\u2019t answer. Try again in a minute.':m||'The virtual vet didn\u2019t answer. Try again in a minute.'};
+
+/* ---------- views ---------- */
+const VIEWS=['home','log','vet'];
+function view(){const v=(location.hash||'#home').slice(1);return VIEWS.includes(v)?v:'home'}
+function render(){
+  const v=view(),ps=pets(),p=pet();
+  const title=!p&&v!=='vet'?'':v==='home'?`How\u2019s <em>${esc(p.name)}</em> today?`:v==='log'?`<em>${esc(p.name)}</em>\u2019s history`:'Vet help';
+  $('#top').innerHTML=`<div class="bar">${p?`<button class="who" data-a="menu" aria-label="Switch or edit pets">${avatar(p,34)}<span>${esc(p.name)}</span>${IC.down}</button>`:`<span class="mark"><i>${IC.paw}</i>Tailsync</span>`}
+<button class="round" data-a="${p?'menu':'share'}" aria-label="${p?'Pets, vet and sharing':'Share Tailsync'}">${p?IC.gear:IC.share}</button></div>
+${title?`<p class="eyebrow">${esc(new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}))}</p><h1>${title}</h1>`:''}`;
+  $('#tabs').innerHTML=[['home',IC.home,'Today'],['log',IC.log,'History'],['vet',IC.vet,'Vet help']].map(([k,i,l])=>`<a href="#${k}" class="${v===k?'on':''}"${v===k?' aria-current="page"':''}>${i}<span>${l}</span></a>`).join('');
+  app.classList.toggle('anim',anim);anim=false;
+  app.innerHTML=v==='vet'?vVet():!p?vWelcome():v==='log'?vLog():vHome();
+}
+function vWelcome(){return`<section class="welcome">
+<div class="art">${ART}</div>
+<div><h1>A calm place for your pet\u2019s <em>health.</em></h1><p class="lede">Quick daily check-ins, a virtual vet that reads photos and symptoms, and the right help fast when it\u2019s serious.</p></div>
+<button class="btn dark wide" data-a="pet">${IC.cam} Add your first pet</button>
+<div class="list"><div class="feat"><span class="badge" style="--c:var(--accent)">${IC.spark}</span><div><b>Start with a photo</b><p>Tailsync can fill in the species and breed for you.</p></div></div>
+<div class="feat"><span class="badge" style="--c:var(--green)">${IC.check}</span><div><b>10-second check-ins</b><p>Appetite, energy, potty. Off days stand out early.</p></div></div>
+<div class="feat"><span class="badge" style="--c:var(--red)">${IC.pulse}</span><div><b>A virtual vet when something\u2019s off</b><p>A clear answer on how urgent it is, and where to go.</p></div></div></div>
+<p class="foot">Everything stays on this phone.</p></section>`}
+
+function week(id){
+  let h='';for(let i=6;i>=0;i--){const d=addDays(today(),-i);const c=items[`ci-${id}-${d}`];const st=c?(ciWatch(c)?'off':'good'):'';
+    h+=`<button class="${st}${i===0?' today':''}" data-a="checkin" data-day="${d}" aria-label="${esc(niceDay(d))}: ${c?(ciWatch(c)?'something was off':'all normal'):'no check-in'}"><i>${c?(ciWatch(c)?'!':IC.check):''}</i><span>${i===0?'Today':'SMTWTFS'[parseD(d).getDay()]}</span></button>`}
+  return`<div class="week">${h}</div>`;
+}
+function remRow(r){const d=daysBetween(today(),r.due);return`<div class="rowi"><span class="badge" style="--c:${d<0?'var(--red)':d<=7?'var(--amber)':'var(--accent)'}">${IC.bell}</span><button class="grow" data-a="rem" data-id="${esc(r.id)}"><b>${esc(r.title)}</b><span class="sub">${esc(dueText(r.due))} \u00b7 ${esc(niceDay(r.due))}${r.every?' \u00b7 repeats':''}</span></button><button class="link" data-a="remdone" data-id="${esc(r.id)}">Done</button></div>`}
+function entryRow(e){
+  if(e.kind==='check'){const l=LV[e.result?.level];return`<button class="rowi" data-a="result" data-id="${esc(e.id)}"><span class="badge" style="--c:${l?l.c:'var(--mute)'}">${IC.pulse}</span><span class="grow"><b>${esc(e.result?.headline||e.text||'Health check')}</b><span class="sub">${l?l.s:'Not reviewed'} \u00b7 ${esc(niceDay(dstr(new Date(e.at))))}</span></span>${IC.chev}</button>`}
+  if(e.type==='checkin')return`<button class="rowi" data-a="checkin" data-day="${esc(e.day)}"><span class="badge" style="--c:${ciWatch(e)?'var(--amber)':'var(--green)'}">${IC.check}</span><span class="grow"><b>${ciWatch(e)?'Something was off':'All normal'}</b><span class="sub">${esc(niceDay(e.day))} \u00b7 appetite ${esc(e.appetite.toLowerCase())}, energy ${esc(e.energy.toLowerCase())}, potty ${esc(e.potty.toLowerCase())}${e.note?' \u00b7 '+esc(e.note):''}</span></span>${IC.chev}</button>`;
+  return`<button class="rowi" data-a="note" data-id="${esc(e.id)}"><span class="badge" style="--c:var(--blue)">${IC.note}</span><span class="grow"><b>${esc(e.cat)}</b><span class="sub">${esc(niceDay(e.day))}${e.text?' \u00b7 '+esc(e.text):''}</span></span>${IC.chev}</button>`;
+}
+function vHome(){
+  const p=pet();const last=checksOf(p.id)[0];const ci=items[`ci-${p.id}-${today()}`];
+  const open=last?.result&&last.result.level!=='ok'&&Date.now()-last.at<7*864e5?LV[last.result.level]:null;
+  const rems=remsOf(p.id).slice(0,3);
+  const recent=[...checksOf(p.id),...logsOf(p.id).filter(e=>e.type!=='checkin')].sort((a,b)=>b.at-a.at).slice(0,3);
+  return`<section><div class="hero${p.photo?'':' noimg'}">${p.photo?`<img src="${esc(p.photo)}" alt="${esc(p.name)}">`:`<div class="ph">${ART}</div>`}
+${open?`<button class="pill" data-a="result" data-id="${esc(last.id)}"><span class="dot" style="--c:${open.c}"></span>${open.s} \u00b7 ${ago(last.at)}</button>`:`<span class="pill"><span class="dot" style="--c:var(--green)"></span>No open concerns</span>`}</div>
+<div class="meta"><span>${esc(petMeta(p))}</span><button class="link" data-a="pet" data-id="${esc(p.id)}">Edit</button></div></section>
+<button class="cta" data-a="check"><span class="bub">${IC.pulse}</span><span class="grow"><b>Something seem off?</b><span class="s">Add a photo and symptoms. Get a clear answer on how urgent it is.</span></span>${IC.arrow}</button>
+<section class="card" style="margin-top:14px"><div class="cardh"><div><h2>Daily check-in</h2><p class="sub" style="margin:2px 0 0">${ci?(ciWatch(ci)?'Logged today: something was off':'Logged today: all normal'):'Appetite, energy, potty. Takes 10 seconds.'}</p></div><button class="btn sm ${ci?'soft':'dark'}" data-a="checkin">${ci?'Edit':'Check in'}</button></div>${week(p.id)}</section>
+<section><div class="sec"><h2>Coming up</h2>${rems.length?`<button class="link" data-a="rem">${IC.plus}Add</button>`:''}</div>
+<div class="list">${rems.length?rems.map(remRow).join(''):`<button class="rowi" data-a="rem"><span class="badge" style="--c:var(--accent)">${IC.bell}</span><span class="grow"><b>Add a reminder</b><span class="sub">Vaccines, flea and tick, meds. Adds to your calendar.</span></span>${IC.chev}</button>`}</div></section>
+${recent.length?`<section><div class="sec"><h2>Recent</h2><a class="link" href="#log">See all</a></div><div class="list">${recent.map(entryRow).join('')}</div></section>`:''}`;
+}
+function vLog(){
+  const p=pet();
+  const F=[['all','All'],['check','Checks'],['checkin','Check-ins'],['note','Notes']];
+  let list=[...checksOf(p.id),...logsOf(p.id)].sort((a,b)=>b.at-a.at);
+  if(logFilter==='check')list=list.filter(e=>e.kind==='check');
+  if(logFilter==='checkin')list=list.filter(e=>e.type==='checkin');
+  if(logFilter==='note')list=list.filter(e=>e.type==='note');
+  const rems=remsOf(p.id);
+  return`<div class="segc" role="group" aria-label="Show">${F.map(([k,l])=>`<label><input type="radio" name="lf" value="${k}"${logFilter===k?' checked':''}><span>${l}</span></label>`).join('')}</div>
+<section><div class="sec"><h2>Entries</h2><button class="link" data-a="note">${IC.plus}Add note</button></div>
+<div class="list">${list.length?list.map(entryRow).join(''):'<div class="empty">Nothing here yet. Vet visits, vaccines and meds you add show up here.</div>'}</div></section>
+<section><div class="sec"><h2>Reminders</h2><button class="link" data-a="rem">${IC.plus}Add</button></div>
+<div class="list">${rems.length?rems.map(remRow).join(''):'<div class="empty">No reminders yet.</div>'}</div></section>`;
+}
+function vVet(){
+  const s=settings();const zip=(s.zip||'').trim();
+  return`<section class="alert"><h2>Go to an emergency vet now if you see</h2><ul class="tidy" style="margin-top:10px">${GO_NOW.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
+<a class="btn red wide" href="${esc(mapsUrl('24 hour emergency vet near '+(zip||'me')))}" target="_blank" rel="noopener">${IC.map} Find an emergency vet${zip?' near '+esc(zip):''}</a></section>
+<section><div class="sec"><h2>Your vet</h2><button class="link" data-a="settings">${s.vetName||s.vetPhone?'Edit':''}</button></div>
+<div class="list">${s.vetName||s.vetPhone?`${s.vetPhone?`<a class="rowi" href="tel:${esc(telOf(s.vetPhone))}"><span class="badge" style="--c:var(--green)">${IC.phone}</span><span class="grow"><b>Call ${esc(s.vetName||'my vet')}</b><span class="sub">${esc([s.vetPhone,s.vetAddr].filter(Boolean).join(' \u00b7 '))}</span></span>${IC.chev}</a>`:`<div class="rowi"><span class="badge" style="--c:var(--accent)">${IC.vet}</span><span class="grow"><b>${esc(s.vetName)}</b><span class="sub">${esc(s.vetAddr||'Add a phone number to call in one tap')}</span></span></div>`}`
+:`<button class="rowi" data-a="settings"><span class="badge" style="--c:var(--accent)">${IC.plus}</span><span class="grow"><b>Add your vet</b><span class="sub">Their number, one tap away when you need it</span></span>${IC.chev}</button>`}
+<a class="rowi" href="${esc(mapsUrl('veterinarian near '+(zip||'me')))}" target="_blank" rel="noopener"><span class="badge" style="--c:var(--blue)">${IC.map}</span><span class="grow"><b>Find a vet nearby</b><span class="sub">Opens maps</span></span>${IC.out}</a></div></section>
+<section><div class="sec"><h2>Talk to a vet online</h2></div>
+<div class="list">${TELEVET.map(([n,u,d])=>`<a class="rowi" href="${esc(u)}" target="_blank" rel="noopener"><span class="badge" style="--c:var(--accent)">${IC.video}</span><span class="grow"><b>${esc(n)}</b><span class="sub">${esc(d)}</span></span>${IC.out}</a>`).join('')}</div></section>
+<section><div class="sec"><h2>Poison control</h2></div>
+<div class="list"><a class="rowi" href="tel:8884264435"><span class="badge" style="--c:var(--red)">${IC.phone}</span><span class="grow"><b>ASPCA Animal Poison Control</b><span class="sub">(888) 426-4435 \u00b7 24/7 \u00b7 fee may apply</span></span>${IC.chev}</a>
+<a class="rowi" href="tel:8557647661"><span class="badge" style="--c:var(--red)">${IC.phone}</span><span class="grow"><b>Pet Poison Helpline</b><span class="sub">(855) 764-7661 \u00b7 24/7 \u00b7 fee may apply</span></span>${IC.chev}</a></div></section>
+<p class="foot">The virtual vet is an AI. It can be wrong and doesn\u2019t replace an exam. When in doubt, call a vet.</p>`;
+}
+
+/* ---------- sheets ---------- */
+let tmpPhoto=null,tmpPhotos=[],tmpCollage=null;
+function openSheet(n,a={}){
+  if(!['pet','settings','menu'].includes(n)&&!pet())return openSheet('pet');
+  sheetState={n,a};const [title,body]=SHEETS[n](a);
+  $('#sheet').innerHTML=`<div class="scrim" data-a="close-bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="grab"></div><div class="shead"><h2>${esc(title)}</h2><button class="round" data-a="close" aria-label="Close">${IC.x}</button></div>${body}</div></div>`;
+  document.body.style.overflow='hidden';
+}
+function closeSheet(){$('#sheet').innerHTML='';sheetState=null;tmpPhoto=null;tmpPhotos=[];tmpCollage=null;document.body.style.overflow=''}
+const opt=(arr,v)=>arr.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('');
+const seg=(name,arr,v)=>`<div class="segc">${arr.map(o=>`<label><input type="radio" name="${name}" value="${esc(o)}"${o===v?' checked':''}><span>${esc(o)}</span></label>`).join('')}</div>`;
+const fld=(label,inner)=>`<label class="field"><span>${label}</span>${inner}</label>`;
+const delBtn=id=>`<button type="button" class="btn del" data-a="del" data-id="${esc(id)}">Delete</button>`;
+
+const SHEETS={
+  menu(){
+    return['Your pets',`<div class="list">${pets().map(p=>`<div class="rowi"><button class="grow" data-a="pick" data-id="${esc(p.id)}" style="display:flex;align-items:center;gap:13px">${avatar(p,40)}<span style="display:grid"><b>${esc(p.name)}${p.id===cur?' <span style="color:var(--accent)">\u2713</span>':''}</b><span class="sub">${esc(petMeta(p))}</span></span></button><button class="link" data-a="pet" data-id="${esc(p.id)}">Edit</button></div>`).join('')}
+<button class="rowi" data-a="pet"><span class="badge" style="--c:var(--accent)">${IC.plus}</span><span class="grow"><b>Add a pet</b></span>${IC.chev}</button></div>
+<div class="list" style="margin-top:14px"><button class="rowi" data-a="settings"><span class="badge" style="--c:var(--green)">${IC.vet}</span><span class="grow"><b>Your vet and location</b><span class="sub">For one-tap calls and finding vets nearby</span></span>${IC.chev}</button>
+<button class="rowi" data-a="share"><span class="badge" style="--c:var(--blue)">${IC.share}</span><span class="grow"><b>Share Tailsync</b><span class="sub">Send the app to someone</span></span>${IC.chev}</button></div>
+<p class="foot">Everything in Tailsync stays on this phone. Photos sent to the virtual vet are read by an AI service and not stored by Tailsync.</p>`];
+  },
+  pet(a){
+    const p=a.id?items[a.id]:{};tmpPhoto=p.photo||null;
+    return[a.id?'Edit '+(p.name||'pet'):'New pet',`<form class="form" data-f="pet">
+<label class="drop${tmpPhoto?' has':''}" id="pdrop">${tmpPhoto?`<img class="full" src="${esc(tmpPhoto)}" alt="">`:`<span class="bub">${IC.cam}</span><b>Add a photo</b><span>Take one or choose from your library</span>`}<input type="file" accept="image/*" id="pphoto" aria-label="Pet photo"></label>
+<button type="button" class="btn soft" data-a="identify" id="idbtn"${tmpPhoto?'':' hidden'}>${IC.spark} Fill in details from the photo</button>
+${fld('Name',`<input id="pname" name="name" required maxlength="40" value="${esc(p.name)}" autocomplete="off" placeholder="e.g. Biscuit">`)}
+<div class="two">${fld('Species',`<select id="pspecies" name="species">${opt(SPECIES,p.species||'Dog')}</select>`)}${fld('Breed',`<input id="pbreed" name="breed" maxlength="60" value="${esc(p.breed)}" placeholder="Mixed is fine">`)}</div>
+<div class="two">${fld('Birthday',`<input id="pbday" name="birthday" type="date" value="${esc(p.birthday)}" max="${today()}">`)}${fld('Sex',`<select name="sex">${opt(['Unknown','Female','Male','Female, spayed','Male, neutered'],p.sex||'Unknown')}</select>`)}</div>
+<div class="two">${fld('Weight',`<input name="weight" inputmode="decimal" value="${esc(p.weight)}" placeholder="e.g. 24">`)}${fld('Unit',`<select name="unit">${opt(['lb','kg'],p.unit||'lb')}</select>`)}</div>
+${fld('Health notes',`<textarea name="notes" placeholder="Allergies, medications, conditions">${esc(p.notes)}</textarea>`)}
+<p class="err" id="perr"></p>
+<button class="btn dark wide">${a.id?'Save changes':'Add pet'}</button>
+${a.id?`<button type="button" class="btn del" data-a="delpet" data-id="${esc(a.id)}">Delete ${esc(p.name)}</button>`:''}</form>`];
+  },
+  check(){
+    tmpPhotos=[];tmpCollage=null;const p=pet();
+    return[`What\u2019s going on with ${p.name}?`,`<form class="form" data-f="check" style="position:relative">
+<div style="display:grid;gap:12px"><label class="drop"><span class="bub">${IC.cam}</span><b>Add photos</b><span>Up to 3: the eye, skin, wound, poop or posture you\u2019re worried about</span><input type="file" accept="image/*" multiple id="cphotos" aria-label="Photos"></label><div class="thumbs" id="cthumbs"></div></div>
+${fld('Describe it',`<textarea name="text" maxlength="1500" placeholder="e.g. Licking her front paw and limping since yesterday"></textarea>`)}
+<div class="field"><span class="flab">When did it start?</span>${seg('started',['Today','1\u20132 days','3\u20137 days','Longer'],'Today')}</div>
+<div class="field"><span class="flab">Anything else?</span><div class="chips">${SIGNS.map(s=>`<label class="chip"><input type="checkbox" name="sign" value="${esc(s)}"><span>${esc(s)}</span></label>`).join('')}</div></div>
+<div class="field"><span class="flab" style="color:var(--red)">Emergency signs</span><div class="chips">${FLAGS.map(s=>`<label class="chip r"><input type="checkbox" name="flag" value="${esc(s)}"><span>${esc(s)}</span></label>`).join('')}</div></div>
+<div id="cflag"></div>
+<p class="err" id="cerr"></p>
+<div class="stick"><button class="btn accent wide">${IC.pulse} Ask the virtual vet</button><p class="foot" style="margin:10px 0 0">An AI, not a diagnosis. If you\u2019re worried, call a vet.</p></div></form>`];
+  },
+  result(a){
+    const c=items[a.id];if(!c)return['Not found','<p>This check was deleted.</p>'];
+    const r=c.result,l=LV[r?.level];const p=items[c.pet]||{};const s=settings();
+    const list=(t,arr)=>arr?.length?`<div class="block"><h3>${t}</h3><ul class="tidy">${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'';
+    const call=s.vetPhone?`<a class="btn soft" href="tel:${esc(telOf(s.vetPhone))}">${IC.phone} Call ${esc(s.vetName||'your vet')}</a>`:'';
+    const nearby=`<a class="btn soft" href="${esc(mapsUrl('veterinarian near '+(s.zip||'me')))}" target="_blank" rel="noopener">${IC.map} Find a vet nearby</a>`;
+    const acts=!r?'':r.level==='emergency'?`<div class="btns"><a class="btn red" href="${esc(mapsUrl('24 hour emergency vet near '+(s.zip||'me')))}" target="_blank" rel="noopener">${IC.map} Find an emergency vet</a>${call}</div>`
+      :r.level==='vet_soon'?`<div class="btns">${call||nearby}<a class="btn dark" href="#vet" data-a="close">${IC.video} Talk to a vet online</a></div>`:'';
+    return[`${p.name||'Pet'} \u00b7 ${new Date(c.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})}`,`
+${r?`<div class="verdict" style="--c:${l.c}"><span class="lvl"><span class="dot" style="--c:${l.c}"></span>${l.s}</span><h2>${l.t}</h2>${r.headline?`<p style="margin:0">${esc(r.headline)}</p>`:''}
+<div class="meter">${[1,2,3,4].map(i=>`<i class="${i<=l.n?'on':''}"></i>`).join('')}</div><div class="ml"><span>Okay</span><span>Monitor</span><span>Vet soon</span><span>Emergency</span></div></div>
+${r.forced?'<p class="note" style="margin-top:12px">You marked an emergency sign, so this is treated as an emergency.</p>':''}${acts}
+${r.summary?`<div class="block"><h3>What the virtual vet thinks</h3><p>${esc(r.summary)}</p>${r.photo?`<p style="color:var(--mute)"><b style="color:var(--ink)">In the photo:</b> ${esc(r.photo)}</p>`:''}</div>`:''}
+${r.possible?.length?`<div class="block"><h3>Could be</h3>${r.possible.map(x=>`<p><b>${esc(x.name)}</b><br><span style="color:var(--mute)">${esc(x.why)}</span></p>`).join('')}</div>`:''}
+${list('Do now',r.doNow)}${list('Go to a vet right away if',r.watchFor)}
+${r.askVet?.length?`<details class="block"><summary>Questions for your vet</summary><ul class="tidy">${r.askVet.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}`
+:`<p class="note">Not reviewed by the virtual vet.</p>`}
+<details class="block"><summary>What you reported</summary><p>${esc(c.text||'No description')}</p><p style="color:var(--mute);font-size:15px">${esc([c.started,...(c.signs||[]),...(c.flags||[])].filter(Boolean).join(' \u00b7 '))}</p>${c.photos?.length?`<div class="thumbs" style="margin-top:8px">${c.photos.map(u=>`<img src="${esc(u)}" alt="Photo from this check">`).join('')}</div>`:''}</details>
+${r&&!r.offline?`<div class="block"><h3>Ask a follow-up</h3><div id="chat">${chatHtml(c.chat)}</div><form class="form" data-f="ask" style="margin-top:10px;gap:10px"><input id="q" name="q" maxlength="600" placeholder="e.g. Can I give her plain chicken and rice?" autocomplete="off"><button class="btn soft">Ask</button></form></div>`:''}
+<p class="foot">The virtual vet is an AI. It can be wrong and doesn\u2019t replace an exam.</p>
+<div class="btns">${delBtn(c.id)}</div>`];
+  },
+  checkin(a){
+    const p=pet();const day=a.day||today();const c=items[`ci-${p.id}-${day}`]||{};
+    return[day===today()?'Today\u2019s check-in':niceDay(day),`<form class="form" data-f="checkin">
+<div class="field"><span class="flab">Appetite</span>${seg('ap',['Less','Normal','More'],c.appetite||'Normal')}</div>
+<div class="field"><span class="flab">Energy</span>${seg('en',['Low','Normal','High'],c.energy||'Normal')}</div>
+<div class="field"><span class="flab">Pee and poop</span>${seg('po',['Normal','Off'],c.potty||'Normal')}</div>
+<div class="two">${fld('Weight',`<input name="weight" inputmode="decimal" value="${esc(c.weight||'')}" placeholder="${esc(p.weight?p.weight+' '+(p.unit||'lb'):'Optional')}">`)}${fld('Note',`<input name="note" maxlength="200" value="${esc(c.note||'')}" placeholder="Optional">`)}</div>
+<button class="btn dark wide">Save</button>${c.id?delBtn(c.id):''}</form>`];
+  },
+  note(a){
+    const n=a.id?items[a.id]:{};
+    return[a.id?'Edit note':'New note',`<form class="form" data-f="note">${fld('Type',`<select name="cat">${opt(NOTE_CATS,n.cat||'Note')}</select>`)}
+${fld('Date',`<input name="day" type="date" value="${esc(n.day||today())}">`)}
+${fld('Details',`<textarea name="text" maxlength="1000" placeholder="e.g. Rabies booster at Oak Street Vet">${esc(n.text)}</textarea>`)}
+<button class="btn dark wide">Save</button>${a.id?delBtn(a.id):''}</form>`];
+  },
+  rem(a){
+    const r=a.id?items[a.id]:{};
+    return[a.id?'Edit reminder':'New reminder',`<form class="form" data-f="rem">${fld('What',`<input name="title" required maxlength="80" value="${esc(r.title)}" placeholder="e.g. Heartworm pill" list="rsug">`)}
+<datalist id="rsug">${['Flea and tick','Heartworm pill','Rabies vaccine','Annual checkup','Dewormer','Nail trim','Dental cleaning'].map(x=>`<option value="${x}">`).join('')}</datalist>
+<div class="two">${fld('Due',`<input name="due" type="date" required value="${esc(r.due||today())}">`)}${fld('Repeats',`<select name="every">${[['','Never'],['1','Monthly'],['3','Every 3 months'],['6','Every 6 months'],['12','Yearly']].map(([v,l])=>`<option value="${v}"${String(r.every||'')===v?' selected':''}>${l}</option>`).join('')}</select>`)}</div>
+<div class="btns" style="margin:0"><button class="btn dark" name="go" value="cal">${IC.cal} Save and add to Calendar</button><button class="btn soft" name="go" value="save">Save</button></div>
+<p class="sub" style="margin:0">Adding it to your phone\u2019s Calendar is what makes it actually remind you, at 9am on the day.</p>
+${a.id?delBtn(a.id):''}</form>`];
+  },
+  settings(){
+    const s=settings();
+    return['Your vet and location',`<form class="form" data-f="settings">${fld('Vet or clinic',`<input name="vetName" maxlength="80" value="${esc(s.vetName)}" placeholder="e.g. Oak Street Animal Hospital">`)}
+${fld('Phone',`<input name="vetPhone" type="tel" maxlength="30" value="${esc(s.vetPhone)}">`)}
+${fld('Address',`<input name="vetAddr" maxlength="160" value="${esc(s.vetAddr)}">`)}
+${fld('Your ZIP or city',`<input name="zip" maxlength="60" value="${esc(s.zip)}" placeholder="For finding vets nearby">`)}
+<button class="btn dark wide">Save</button></form>`];
+  },
+};
+function chatHtml(chat){return(chat||[]).map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${esc(m.content)}</div>`).join('')}
+
+/* ---------- prompts ---------- */
+function petLine(p){return[`Name: ${p.name}`,`Species: ${p.species}`,p.breed&&`Breed: ${p.breed}`,p.birthday&&`Age: ${ageText(p.birthday)}`,p.sex&&`Sex: ${p.sex}`,p.weight&&`Weight: ${p.weight} ${p.unit||'lb'}`,p.notes&&`Owner's health notes: ${p.notes}`].filter(Boolean).join('\n')}
+function recentCi(id){const r=[];for(let i=0;i<7;i++){const d=addDays(today(),-i);const c=items[`ci-${id}-${d}`];if(c)r.push(`${d}: appetite ${c.appetite}, energy ${c.energy}, potty ${c.potty}${c.weight?', weight '+c.weight:''}${c.note?', note: '+c.note:''}`)}return r.join('\n')||'none'}
+const triagePrompt=(p,c)=>`You are a careful veterinary triage assistant in a pet health app. You do not diagnose. You help an owner decide how urgently their pet needs a vet, in warm, plain language.
+
+PET
+${petLine(p)}
+
+OWNER'S REPORT
+Description: ${c.text||'(none)'}
+Started: ${c.started}
+Signs: ${c.signs.join(', ')||'none'}
+Urgent signs: ${c.flags.join(', ')||'none'}
+Photo: ${c.photos.length?(c.photos.length>1?c.photos.length+' photos side by side in the attached image':'attached')+'. Look closely.':'none'}
+Daily check-ins, last 7 days:
+${recentCi(p.id)}
+
+Reply with ONLY a JSON object, no other text:
+{"level":"emergency"|"vet_soon"|"monitor"|"ok","headline":"one sentence, max 14 words","summary":"2 to 4 sentences explaining your reasoning","photo":"what you see in the photo, or empty string","possible":[{"name":"plain-language possibility","why":"one sentence"}],"doNow":["up to 4 short steps"],"watchFor":["up to 4 signs that mean go to a vet immediately"],"askVet":["up to 3 questions for the vet"]}
+Levels: emergency = go to an emergency vet now; vet_soon = see a vet within 24-48 hours or use a tele-vet today; monitor = safe to watch at home 24-48 hours; ok = nothing worrying.
+Rules: at most 3 possibilities. If unsure between two levels, pick the more urgent. Consider species-specific risks (a cat not peeing, a rabbit not eating, a dog with a swollen belly are emergencies). Never recommend human medicines or doses. If the photo isn't a pet or is unclear, say so in "photo".`;
+function clean(r){
+  const s=(x,n)=>typeof x==='string'?x.slice(0,n):'';const a=(x,n)=>Array.isArray(x)?x.slice(0,n).map(v=>s(v,240)).filter(Boolean):[];
+  return{level:ORDER.includes(r?.level)?r.level:'vet_soon',headline:s(r?.headline,160),summary:s(r?.summary,1200),photo:s(r?.photo,500),
+    possible:Array.isArray(r?.possible)?r.possible.slice(0,3).map(x=>({name:s(x?.name,80),why:s(x?.why,240)})).filter(x=>x.name):[],
+    doNow:a(r?.doNow,4),watchFor:a(r?.watchFor,4),askVet:a(r?.askVet,3)};
+}
+function busy(form,on,msg){form.querySelector('.busy')?.remove();if(on){const d=document.createElement('div');d.className='busy';d.setAttribute('role','status');d.innerHTML='<div class="spin"></div><h3></h3><p class="sub" style="margin:0">Usually under 15 seconds</p>';d.querySelector('h3').textContent=msg;form.append(d)}}
+
+/* ---------- forms ---------- */
+const FORMS={
+  pet(f){
+    const a=sheetState.a,fd=new FormData(f);const name=fd.get('name').trim();
+    if(!name){$('#perr').textContent='Give your pet a name.';return}
+    const old=a.id?items[a.id]:{};
+    const p={...old,id:old.id||newId(),kind:'pet',created:old.created||Date.now(),name,species:fd.get('species'),breed:fd.get('breed').trim(),birthday:fd.get('birthday'),sex:fd.get('sex'),weight:fd.get('weight').trim(),unit:fd.get('unit'),notes:fd.get('notes').trim(),photo:tmpPhoto||''};
+    cur=p.id;lsSet('tailsync.cur',cur);closeSheet();anim=!a.id;save(p);if(location.hash&&location.hash!=='#home')location.hash='#home';toast(a.id?'Saved':`Welcome, ${name}`);
+  },
+  async check(f){
+    const p=pet(),fd=new FormData(f);
+    const c={id:newId(),kind:'check',pet:p.id,at:Date.now(),text:fd.get('text').trim(),started:fd.get('started'),signs:fd.getAll('sign'),flags:fd.getAll('flag'),photos:[...tmpPhotos]};
+    if(!c.text&&!c.signs.length&&!c.flags.length&&!c.photos.length){$('#cerr').textContent='Add a photo or describe what\u2019s going on.';return}
+    $('#cerr').textContent='';const btn=f.querySelector('.btn.accent');btn.disabled=true;
+    busy(f,true,c.photos.length?'Looking at the photo and symptoms':'Reviewing the symptoms');
+    let res=null,err='';
+    try{res=clean(parseJSON(await chat(triagePrompt(p,c),tmpCollage)))}catch(e){err=aiMsg(e)}
+    busy(f,false);btn.disabled=false;
+    if(c.flags.length){res=res?{...res,forced:res.level!=='emergency',level:'emergency'}:{level:'emergency',forced:true,offline:true,headline:'You marked: '+c.flags.join(', ')+'.',summary:'These signs can be life-threatening and need a vet straight away. Call the clinic on the way if you can.',photo:'',possible:[],doNow:['Keep your pet calm, warm and still','Bring any packaging if they ate something','Call the clinic on the way'],watchFor:[],askVet:[]}}
+    if(!res){$('#cerr').textContent=err;$('#cerr').scrollIntoView({block:'center',behavior:'smooth'});return}
+    c.result=res;closeSheet();save(c);openSheet('result',{id:c.id});
+  },
+  async ask(f){
+    const q=f.q.value.trim();if(!q)return;const c=items[sheetState.a.id];const p=items[c.pet]||{};
+    const chatL=[...(c.chat||[]),{role:'user',content:q}];f.q.value='';
+    const box=$('#chat');box.innerHTML=chatHtml(chatL)+'<div class="msg a" id="pending">Thinking\u2026</div>';const btn=f.querySelector('button');btn.disabled=true;
+    const prompt=`You are the virtual vet in a pet health app, answering a follow-up about an earlier health check. Be warm, practical and brief: under 120 words, plain text, no markdown. Never give human medicines or doses. If anything sounds urgent, say clearly to go to a vet now.
+
+PET
+${petLine(p)}
+
+EARLIER CHECK
+Owner reported: ${c.text||'(none)'}; signs: ${[...(c.signs||[]),...(c.flags||[])].join(', ')||'none'}; started: ${c.started}
+Your verdict: ${c.result?.level}. ${c.result?.headline} ${c.result?.summary}
+
+CONVERSATION SO FAR
+${chatL.slice(0,-1).map(m=>(m.role==='user'?'Owner: ':'You: ')+m.content).join('\n')||'(none)'}
+
+Owner's new question: ${q}`;
+    try{const t=await chat(prompt);chatL.push({role:'assistant',content:t});items[c.id]={...items[c.id],chat:chatL};persist();box.innerHTML=chatHtml(chatL)}
+    catch(e){$('#pending').textContent=aiMsg(e)}
+    btn.disabled=false;
+  },
+  checkin(f){
+    const p=pet(),fd=new FormData(f),day=sheetState.a.day||today(),id=`ci-${p.id}-${day}`;const old=items[id]||{};
+    const c={id,kind:'log',type:'checkin',pet:p.id,day,at:old.at||parseD(day).getTime()+12*36e5,appetite:fd.get('ap'),energy:fd.get('en'),potty:fd.get('po'),weight:fd.get('weight').trim(),note:fd.get('note').trim()};
+    closeSheet();save(c);
+    const w=c.weight.replace(/[^0-9.]/g,'');if(w&&day===today())save({...items[p.id],weight:w});
+    const y=items[`ci-${p.id}-${addDays(day,-1)}`];
+    toast(ciWatch(c)&&y&&ciWatch(y)?'Two off days in a row. Worth a health check.':'Check-in saved');
+  },
+  note(f){const fd=new FormData(f),old=sheetState.a.id?items[sheetState.a.id]:{};const n={...old,id:old.id||newId(),kind:'log',type:'note',pet:old.pet||cur,at:old.at||Date.now(),cat:fd.get('cat'),day:fd.get('day')||today(),text:fd.get('text').trim()};closeSheet();save(n);toast('Saved')},
+  rem(f,sub){const fd=new FormData(f),old=sheetState.a.id?items[sheetState.a.id]:{};const r={...old,id:old.id||newId(),kind:'rem',pet:old.pet||cur,at:old.at||Date.now(),title:fd.get('title').trim(),due:fd.get('due'),every:fd.get('every')};if(!r.title||!r.due)return;closeSheet();save(r);if(sub?.value==='cal')addToCalendar(r);else toast('Reminder saved')},
+  settings(f){const fd=new FormData(f);const s={...settings(),id:'settings',kind:'settings'};for(const k of['vetName','vetPhone','vetAddr','zip'])s[k]=fd.get(k).trim();closeSheet();save(s);toast('Saved')},
+};
+
+/* ---------- actions ---------- */
+function twoTap(el,fn){if(el.dataset.armed){fn();return}el.dataset.armed=1;const t=el.textContent;el.textContent='Tap again to delete';setTimeout(()=>{if(el.isConnected){el.textContent=t;delete el.dataset.armed}},4000)}
+function drawThumbs(){$('#cthumbs').innerHTML=tmpPhotos.map((u,i)=>`<button type="button" data-a="rmphoto" data-i="${i}" aria-label="Remove photo ${i+1}"><img src="${esc(u)}" alt=""></button>`).join('')}
+const ACT={
+  menu:()=>openSheet('menu'),
+  share:()=>shareApp(),
+  pick:d=>{cur=d.id;lsSet('tailsync.cur',cur);closeSheet();anim=true;render()},
+  pet:d=>openSheet('pet',{id:d.id}),
+  check:()=>openSheet('check'),
+  checkin:d=>openSheet('checkin',{day:d.day}),
+  note:d=>openSheet('note',{id:d.id}),
+  rem:d=>openSheet('rem',{id:d.id}),
+  settings:()=>openSheet('settings'),
+  result:d=>openSheet('result',{id:d.id}),
+  close:()=>closeSheet(),
+  rmphoto:async d=>{tmpPhotos.splice(+d.i,1);drawThumbs();tmpCollage=await collage(tmpPhotos).catch(()=>tmpPhotos[0]||null)},
+  remdone:d=>{const r=items[d.id];if(!r)return;if(r.every){save({...r,due:addMonths(r.due,+r.every)});toast('Done. The next one is scheduled.')}else{drop(r.id);toast('Done')}},
+  del:(d,el)=>twoTap(el,()=>{closeSheet();drop(d.id);toast('Deleted')}),
+  delpet:(d,el)=>twoTap(el,()=>{closeSheet();for(const i of Object.values(items))if(i.pet===d.id)delete items[i.id];delete items[d.id];persist();cur=pets()[0]?.id||null;lsSet('tailsync.cur',cur);anim=true;render();toast('Deleted')}),
+  identify:async(d,el)=>{
+    if(!tmpPhoto)return;el.disabled=true;const t=el.innerHTML;el.textContent='Looking at the photo\u2026';
+    try{
+      const r=parseJSON(await chat(`Look at this pet photo. Reply with ONLY JSON: {"isPet":true or false,"species":one of ${JSON.stringify(SPECIES)},"breed":"best-guess breed or mix in plain words, or empty","ageYears":number or null,"note":"one short, warm sentence about this pet"}`,tmpPhoto));
+      if(!r.isPet)toast('That doesn\u2019t look like a pet. Try another photo.');
+      else{if(SPECIES.includes(r.species))$('#pspecies').value=r.species;if(r.breed&&!$('#pbreed').value)$('#pbreed').value=String(r.breed).slice(0,60);
+        if(typeof r.ageYears==='number'&&r.ageYears>=0&&!$('#pbday').value){const dt=new Date();dt.setMonth(dt.getMonth()-Math.round(r.ageYears*12));$('#pbday').value=dstr(dt)}
+        toast(r.note?String(r.note).slice(0,140):'Filled in. Check it looks right.')}
+    }catch(e){toast(aiMsg(e))}
+    if(el.isConnected){el.disabled=false;el.innerHTML=t}
+  },
+};
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;
+  if(a==='close-bg'){if(e.target===el)closeSheet();return}
+  if(el.tagName==='A'&&a==='close'){closeSheet();return}
+  e.preventDefault();ACT[a]?.(el.dataset,el);
+});
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();FORMS[f.dataset.f]?.(f,e.submitter)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetState)closeSheet()});
+document.addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.name==='lf'){logFilter=t.value;render();return}
+  if(t.id==='pphoto'&&t.files[0]){try{tmpPhoto=await shrink(t.files[0],720,.78);const d=$('#pdrop');d.classList.add('has');d.querySelectorAll(':scope>:not(input)').forEach(x=>x.remove());const im=new Image();im.src=tmpPhoto;im.alt='';im.className='full';d.prepend(im);$('#idbtn').hidden=false}catch(err){$('#perr').textContent=err.message}}
+  if(t.id==='cphotos'&&t.files.length){for(const file of[...t.files].slice(0,3-tmpPhotos.length)){try{tmpPhotos.push(await shrink(file,720,.75))}catch(err){$('#cerr').textContent=err.message}}t.value='';drawThumbs();tmpCollage=await collage(tmpPhotos).catch(()=>tmpPhotos[0]||null)}
+  if(t.name==='flag'){const n=document.querySelectorAll('input[name=flag]:checked').length;$('#cflag').innerHTML=n?`<div class="alert"><h3>Don\u2019t wait for the app</h3><p>This can be an emergency. Head to an emergency vet now and call on the way.</p><a class="btn red wide" href="${esc(mapsUrl('24 hour emergency vet near '+(settings().zip||'me')))}" target="_blank" rel="noopener">${IC.map} Find an emergency vet</a></div>`:''}
+});
+addEventListener('hashchange',()=>{anim=true;render();scrollTo(0,0)});
+addEventListener('storage',e=>{if(e.key===LS){items=lsGet(LS,{});render()}});
+if(!pet())cur=pets()[0]?.id||null;
+render();
+}
+</script>
 </body>
 </html>
